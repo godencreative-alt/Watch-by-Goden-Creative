@@ -80,23 +80,30 @@ export const pickCastNames = (entries) => {
     .filter(Boolean);
 };
 
-const flattenSeasonEpisodes = (seasonValue, episodes = []) => {
+const flattenSeasonEpisodes = (seasonValue, episodes = [], videoUrls = null) => {
   const seasonId = Number.isFinite(Number(seasonValue))
     ? Number(seasonValue)
     : Number(seasonValue ?? 1);
-  return (episodes || []).map((episode) => ({
-    ...episode,
-    season: episode.season ?? seasonId
-  }));
+  return (episodes || []).map((episode) => {
+    const epId = episode?.id ?? episode?.episodeId ?? episode?.uuid;
+    const injected = (videoUrls && epId && videoUrls[epId]) ? { url: videoUrls[epId] } : {};
+    return {
+      ...episode,
+      ...injected,
+      season: episode.season ?? seasonId,
+    };
+  });
 };
 
 const collectSeasonArray = (detail) => {
   if (!detail) return null;
+  const videoUrls = detail?.videoUrls || detail?.video_urls || null;
   if (Array.isArray(detail.seasons)) {
     return detail.seasons.flatMap((season) =>
       flattenSeasonEpisodes(
         season?.season ?? season?.seasonNumber ?? season?.season_id ?? 1,
-        season?.episodes ?? season?.episode_list ?? []
+        season?.episodes ?? season?.episode_list ?? [],
+        videoUrls
       )
     );
   }
