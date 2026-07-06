@@ -87,9 +87,13 @@ const flattenSeasonEpisodes = (seasonValue, episodes = [], videoUrls = null) => 
   return (episodes || []).map((episode) => {
     const epId = episode?.id ?? episode?.episodeId ?? episode?.uuid;
     const injected = (videoUrls && epId && videoUrls[epId]) ? { url: videoUrls[epId] } : {};
+    // Donghua: url is inside links[0].url
+    const donghuaUrl = (episode?.links && episode.links[0]?.url) ? { url: episode.links[0].url } : {};
     return {
       ...episode,
+      ...donghuaUrl,
       ...injected,
+      episode: episode?.number ?? episode?.episode ?? episode?.episodeNumber,
       season: episode.season ?? seasonId,
     };
   });
@@ -121,7 +125,12 @@ export const pickEpisodes = (detail) => {
   for (const key of directEpisodeKeys) {
     const value = detail[key];
     if (Array.isArray(value) && value.length) {
-      return value;
+      // Transform donghua/comic episodes: inject url from links[0], normalize number->episode
+      return value.map(ep => ({
+        ...ep,
+        episode: ep?.number ?? ep?.episode ?? ep?.episodeNumber,
+        url: ep?.url ?? ep?.links?.[0]?.url ?? null,
+      }));
     }
     if (Array.isArray(value?.episodes)) {
       return flattenSeasonEpisodes(

@@ -75,6 +75,7 @@ export const api = {
   },
 
   // ── Detail ──
+  // Bare slug → try donghua, anime, komik in order
   getDetail: async (detailPath) => {
     if (!detailPath) return { success: false, data: null };
     const str = String(detailPath);
@@ -93,6 +94,12 @@ export const api = {
     if (str.startsWith('komik:')) {
       const json = await safeGet(`/api/komik/${encodeURIComponent(str)}`);
       return { success: Boolean(json?.data), data: json?.data ?? null };
+    }
+    
+    // Bare slug (no prefix) → try each content type
+    for (const [prefix, apiPath] of [['donghua', '/api/donghua/'], ['anime', '/api/anime/'], ['komik', '/api/komik/']]) {
+      const json = await safeGet(`${apiPath}${encodeURIComponent(str)}`);
+      if (json?.data) return { success: true, data: json.data, _prefix: prefix };
     }
     
     return { success: false, data: null };
