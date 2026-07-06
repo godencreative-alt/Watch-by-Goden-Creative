@@ -105,6 +105,13 @@ export const api = {
     return { success: false, data: null };
   },
 
+  // ── Comic Detail (MangaDex) ──
+  getComicDetail: async (comicCode) => {
+    if (!comicCode) return { success: false, data: null };
+    const json = await safeGet(`/api/komik/${encodeURIComponent(comicCode)}`);
+    return { success: Boolean(json?.data), data: json?.data ?? null };
+  },
+
   // ── Search ──
   search: async (query, page = 1) => {
     if (!query) return { success: false, data: [], page };
