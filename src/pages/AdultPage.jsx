@@ -22,6 +22,18 @@ const AdultPage = () => {
     if (stored === 'true') setVerified(true);
   }, []);
 
+  useEffect(() => {
+    if (!verified) return;
+    const fetchData = async () => {
+      setLoading(true);
+      const r = await api.getAdultList(activeTab, page);
+      if (r.success) setItems(r.data);
+      setLoading(false);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    };
+    fetchData();
+  }, [activeTab, page, verified]);
+
   if (!verified) {
     return (
       <div className="bg-snow min-h-screen flex items-center justify-center p-4">
@@ -55,16 +67,6 @@ const AdultPage = () => {
     );
   }
 
-  useEffect(() => {
-    const fetchData = async () => {
-      setLoading(true);
-      const r = await api.getAdultList(activeTab, page);
-      if (r.success) setItems(r.data);
-      setLoading(false);
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    };
-    fetchData();
-  }, [activeTab, page]);
 
   if (loading) return <Loading />;
 

@@ -62,8 +62,8 @@ const ComicDetail = () => {
   }
 
   const title = detail.title || detail.code || 'Komik';
-  const synopsis = detail.synopsis || 'Sinopsis belum tersedia.';
-  const thumbUrl = detail.posterUrl || detail.thumbnail || null;
+  const synopsis = detail.synopsis || detail.description || 'Sinopsis belum tersedia.';
+  const thumbUrl = detail.posterUrl || detail.thumbnail || detail.cover_url || null;
   const chapters = detail.chapters || [];
   const allPages = chapters.reduce((sum, ch) => sum + (ch.pages?.length || 0), 0);
   const comicType = detail.comicType || null;

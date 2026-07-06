@@ -7,8 +7,9 @@ const MovieCard = ({ movie }) => {
   const [imgError, setImgError] = useState(false);
   const imageSrc = pickImage(movie);
   const title = pickTitle(movie);
-  const detailSlug = pickDetailPath(movie);
-  const detailLink = detailSlug ? `/detail/${detailSlug}` : '/';
+  const isComic = Boolean(movie.comicType || String(movie.code || '').startsWith('comic:'));
+  const detailSlug = isComic ? (movie.code || pickDetailPath(movie)) : pickDetailPath(movie);
+  const detailLink = detailSlug ? `${isComic ? '/comic' : '/detail'}/${encodeURIComponent(detailSlug)}` : '/';
   const releaseYear = movie.year ?? movie.release_year ?? movie.release ?? movie.pub_year;
   const rating = movie.rating ?? movie.rate ?? movie.rating_score;
   const badgeType = movie.comicType

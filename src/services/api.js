@@ -74,6 +74,11 @@ export const api = {
     return json?.data ?? [];
   },
 
+  // Adult
+  getAdultList: async (category = 'popular', page = 1) => {
+    return listResult(await safeGet(`/api/adult/${category}?page=${page}`), page);
+  },
+
   // ── Detail ──
   // Bare slug → try donghua, anime, komik in order
   getDetail: async (detailPath) => {
